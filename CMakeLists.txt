@@ -1,5 +1,12 @@
 cmake_minimum_required(VERSION 3.12)
 
+if (POLICY CMP0144)
+    cmake_policy(SET CMP0144 NEW)
+endif()
+if (POLICY CMP0225)
+    cmake_policy(SET CMP0225 NEW)
+endif()
+
 project(flintRV)
 find_package(verilator HINTS $ENV{VERILATOR_ROOT})
 
@@ -131,9 +138,19 @@ if (BUILD_SOC)
 endif()
 
 # Verilate Verilog RTL to C++
-verilate(flintRV_lib SOURCES rtl/flintRV.v INCLUDE_DIRS rtl TRACE)
-verilate(flintRV_lib SOURCES rtl/ALU.v INCLUDE_DIRS rtl TRACE)
-verilate(flintRV_lib SOURCES rtl/ControlUnit.v INCLUDE_DIRS rtl TRACE)
-verilate(flintRV_lib SOURCES rtl/DualPortRam.v INCLUDE_DIRS rtl TRACE)
-verilate(flintRV_lib SOURCES rtl/ImmGen.v INCLUDE_DIRS rtl TRACE)
-verilate(flintRV_lib SOURCES rtl/Regfile.v INCLUDE_DIRS rtl TRACE)
+# /*verilator public*/ keeps the hierarchical C++ API used by sim/flintRV/flintRV.cc;
+# Verilator >= 5.054 warns fatally (UNOPTPUBLIC) about the lost optimization opportunities.
+set(VERILATOR_COMMON_ARGS "")
+if (verilator_VERSION VERSION_GREATER_EQUAL 5.054)
+    list(APPEND VERILATOR_COMMON_ARGS -Wno-UNOPTPUBLIC)
+endif()
+set(VERILATOR_TRACE_ARG TRACE)
+if (verilator_VERSION VERSION_GREATER_EQUAL 5.036)
+    set(VERILATOR_TRACE_ARG TRACE_VCD)
+endif()
+verilate(flintRV_lib SOURCES rtl/flintRV.v INCLUDE_DIRS rtl ${VERILATOR_TRACE_ARG} VERILATOR_ARGS ${VERILATOR_COMMON_ARGS})
+verilate(flintRV_lib SOURCES rtl/ALU.v INCLUDE_DIRS rtl ${VERILATOR_TRACE_ARG} VERILATOR_ARGS ${VERILATOR_COMMON_ARGS})
+verilate(flintRV_lib SOURCES rtl/ControlUnit.v INCLUDE_DIRS rtl ${VERILATOR_TRACE_ARG} VERILATOR_ARGS ${VERILATOR_COMMON_ARGS})
+verilate(flintRV_lib SOURCES rtl/DualPortRam.v INCLUDE_DIRS rtl ${VERILATOR_TRACE_ARG} VERILATOR_ARGS ${VERILATOR_COMMON_ARGS})
+verilate(flintRV_lib SOURCES rtl/ImmGen.v INCLUDE_DIRS rtl ${VERILATOR_TRACE_ARG} VERILATOR_ARGS ${VERILATOR_COMMON_ARGS})
+verilate(flintRV_lib SOURCES rtl/Regfile.v INCLUDE_DIRS rtl ${VERILATOR_TRACE_ARG} VERILATOR_ARGS ${VERILATOR_COMMON_ARGS})
