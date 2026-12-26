@@ -18,47 +18,47 @@ module flintRV (
     parameter REGFILE_ADDR_WIDTH    = 5;  // 4 for RV32E (otherwise 5)
 
     // Helper Aliases
-    localparam REG_0    /*verilator public*/ = 5'b00000; // Register x0
-    localparam EBREAK   /*verilator public*/ = 20;
-    localparam NOP      /*verilator public*/ = 32'h13;
-    localparam S_B_OP   /*verilator public*/ = 3'b000;
-    localparam S_H_OP   /*verilator public*/ = 3'b001;
-    localparam S_W_OP   /*verilator public*/ = 3'b010;
-    localparam S_BU_OP  /*verilator public*/ = 3'b100;
-    localparam S_HU_OP  /*verilator public*/ = 3'b101;
-    localparam L_B_OP   /*verilator public*/ = 3'b000;
-    localparam L_H_OP   /*verilator public*/ = 3'b001;
-    localparam L_W_OP   /*verilator public*/ = 3'b010;
-    localparam L_BU_OP  /*verilator public*/ = 3'b100;
-    localparam L_HU_OP  /*verilator public*/ = 3'b101;
+    localparam REG_0    = 5'b00000; // Register x0
+    localparam EBREAK   = 20;
+    localparam NOP      = 32'h13;
+    localparam S_B_OP   = 3'b000;
+    localparam S_H_OP   = 3'b001;
+    localparam S_W_OP   = 3'b010;
+    localparam S_BU_OP  = 3'b100;
+    localparam S_HU_OP  = 3'b101;
+    localparam L_B_OP   = 3'b000;
+    localparam L_H_OP   = 3'b001;
+    localparam L_W_OP   = 3'b010;
+    localparam L_BU_OP  = 3'b100;
+    localparam L_HU_OP  = 3'b101;
 
     // Pipeline regs (p_*)
-    localparam  EXEC                     /*verilator public*/= 0;
-    localparam  MEM                      /*verilator public*/= 1;
-    localparam  WB                       /*verilator public*/= 2;
-    reg [XLEN-1:0]  p_rs1       [EXEC:WB]/*verilator public*/;
-    reg [XLEN-1:0]  p_rs2       [EXEC:WB]/*verilator public*/;
-    reg [XLEN-1:0]  p_aluOut    [EXEC:WB]/*verilator public*/;
-    reg [XLEN-1:0]  p_readData  [EXEC:WB]/*verilator public*/;
-    reg [XLEN-1:0]  p_PC        [EXEC:WB]/*verilator public*/;
-    reg [XLEN-1:0]  p_IMM       [EXEC:WB]/*verilator public*/;
-    reg [XLEN-1:0]  p_jumpAddr  [EXEC:WB]/*verilator public*/;
-    reg      [6:0]  p_funct7    [EXEC:WB]/*verilator public*/;
-    reg      [4:0]  p_rs1Addr   [EXEC:WB]/*verilator public*/;
-    reg      [4:0]  p_rs2Addr   [EXEC:WB]/*verilator public*/;
-    reg      [4:0]  p_rdAddr    [EXEC:WB]/*verilator public*/;
-    reg      [4:0]  p_aluOp     [EXEC:WB]/*verilator public*/;
-    reg      [2:0]  p_funct3    [EXEC:WB]/*verilator public*/;
-    reg             p_mem_w     [EXEC:WB]/*verilator public*/;
-    reg             p_reg_w     [EXEC:WB]/*verilator public*/;
-    reg             p_mem2reg   [EXEC:WB]/*verilator public*/;
-    reg             p_exec_a    [EXEC:WB]/*verilator public*/;
-    reg             p_exec_b    [EXEC:WB]/*verilator public*/;
-    reg             p_bra       [EXEC:WB]/*verilator public*/;
-    reg             p_jmp       [EXEC:WB]/*verilator public*/;
-    reg             p_ebreak    [EXEC:WB]/*verilator public*/;
-    reg             p_ecall     [EXEC:WB]/*verilator public*/;
-    reg             p_jalr      [EXEC:WB]/*verilator public*/;
+    localparam  EXEC                    = 0;
+    localparam  MEM                     = 1;
+    localparam  WB                      = 2;
+    reg [XLEN-1:0]  p_rs1       [EXEC:WB];
+    reg [XLEN-1:0]  p_rs2       [EXEC:WB];
+    reg [XLEN-1:0]  p_aluOut    [EXEC:WB];
+    reg [XLEN-1:0]  p_readData  [EXEC:WB];
+    reg [XLEN-1:0]  p_PC        [EXEC:WB];
+    reg [XLEN-1:0]  p_IMM       [EXEC:WB];
+    reg [XLEN-1:0]  p_jumpAddr  [EXEC:WB];
+    reg      [6:0]  p_funct7    [EXEC:WB];
+    reg      [4:0]  p_rs1Addr   [EXEC:WB];
+    reg      [4:0]  p_rs2Addr   [EXEC:WB];
+    reg      [4:0]  p_rdAddr    [EXEC:WB];
+    reg      [4:0]  p_aluOp     [EXEC:WB];
+    reg      [2:0]  p_funct3    [EXEC:WB];
+    reg             p_mem_w     [EXEC:WB];
+    reg             p_reg_w     [EXEC:WB];
+    reg             p_mem2reg   [EXEC:WB];
+    reg             p_exec_a    [EXEC:WB];
+    reg             p_exec_b    [EXEC:WB];
+    reg             p_bra       [EXEC:WB];
+    reg             p_jmp       [EXEC:WB];
+    reg             p_ebreak    [EXEC:WB];
+    reg             p_ecall     [EXEC:WB];
+    reg             p_jalr      [EXEC:WB];
 
     // Internal regs
     reg  [XLEN-1:0] PC, PCReg, instrReg, loadData, storeData;
@@ -68,7 +68,7 @@ module flintRV (
     wire     [13:0] ctrlSigs;
     wire      [4:0] aluOp;
     wire            exec_a, exec_b, mem_w, reg_w, mem2reg, bra, jmp, braOutcome, writeRd, 
-                    pcJump /*verilator public*/, RS1_fwd_mem, RS1_fwd_wb, RS2_fwd_mem, 
+                    pcJump, RS1_fwd_mem, RS1_fwd_wb, RS2_fwd_mem, 
                     RS2_fwd_wb, rdFwdRs1En, rdFwdRs2En, load_hazard, load_wait, FETCH_stall, 
                     EXEC_stall, MEM_stall, FETCH_flush, EXEC_flush, MEM_flush, WB_flush, 
                     ecall, ebreak, jalr;

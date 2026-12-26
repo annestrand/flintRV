@@ -7,12 +7,8 @@
 #include <string>
 #include <vector>
 
-#include "VflintRV.h"
-#include "VflintRV__Syms.h"
-
-#ifndef VERILATOR_VER
-#define VERILATOR_VER 4028
-#endif // VERILATOR_VER
+#include "VflintRV_sim_top.h"
+#include "VflintRV_sim_top__Syms.h"
 
 #ifndef flintRV_VERSION
 #define flintRV_VERSION "unknown"
@@ -64,7 +60,7 @@ class flintRV {
   public:
     flintRV(vluint64_t maxSimTime, bool tracing = false);
     ~flintRV();
-    bool create(VflintRV *cpu, const char *traceFile = nullptr);
+    bool create(VflintRV_sim_top *cpu, const char *traceFile = nullptr);
     bool createMemory(size_t memSize);
     bool createMemory(size_t memSize, std::string initHexfile);
     bool createMemory(size_t memSize, unsigned char *initHexarray,
@@ -79,7 +75,7 @@ class flintRV {
     void tick(bool enableDump = true);
     void dump();
     bool end();
-    VflintRV *m_cpu; // Reference to CPU object
+    VflintRV_sim_top *m_cpu; // Reference to CPU object
 
   private:
     vluint64_t m_cycles;
@@ -90,15 +86,3 @@ class flintRV {
     char *m_mem;      // Test memory
     size_t m_memSize; // Sizeof Test memory in bytes
 };
-
-/*
-    NOTE:   Verilator changes its internal-module interface scheme from v4.210
-   and up (i.e. rootp). Making utility wrapper here to easily handle and access
-   module internals. (As well as keep track of any future-version interface
-   changes)
-*/
-#if VERILATOR_VER >= 4210
-#define CPU(sim) (sim)->m_cpu->rootp->flintRV
-#else
-#define CPU(sim) (sim)->m_cpu->flintRV
-#endif

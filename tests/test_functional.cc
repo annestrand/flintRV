@@ -10,8 +10,8 @@
 #include <verilated.h>
 #include <verilated_vcd_c.h>
 
-#include "VflintRV.h"
-#include "VflintRV__Syms.h"
+#include "VflintRV_sim_top.h"
+#include "VflintRV_sim_top__Syms.h"
 
 #include "common/utils.h"
 
@@ -64,7 +64,7 @@ extern int g_testTracing;
     TEST(functional, name) {                                                   \
         constexpr int memSize = memsize;                                       \
         flintRV dut = flintRV(timeout, dumplvl);                               \
-        if (!dut.create(new VflintRV(), nullptr)) {                            \
+        if (!dut.create(new VflintRV_sim_top(), nullptr)) {                            \
             FAIL();                                                            \
         }                                                                      \
         if (!dut.createMemory(memSize, name##_hex, name##_hex_len)) {          \

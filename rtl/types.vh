@@ -115,4 +115,47 @@
 `define ALU_OP_SGTE         5'b01110
 `define ALU_OP_SGTEU        5'b01111
 
+// Control Memory values (format: { BRK | SYS | ALU_OP | FMT_CTRL })
+// Also converted into C++ constants in types.h for the unit tests.
+`define CTRL_MEM_LUI            14'b00000010101000
+`define CTRL_MEM_AUIPC          14'b00000001101000
+`define CTRL_MEM_JAL            14'b00000101001001
+`define CTRL_MEM_JALR           14'b00000101001001
+`define CTRL_MEM_BEQ            14'b00010100000010
+`define CTRL_MEM_BNE            14'b00010110000010
+`define CTRL_MEM_BLT            14'b00011000000010
+`define CTRL_MEM_BGE            14'b00011100000010
+`define CTRL_MEM_BLTU           14'b00011010000010
+`define CTRL_MEM_BGEU           14'b00011110000010
+`define CTRL_MEM_LB             14'b00000000101100
+`define CTRL_MEM_LH             14'b00000000101100
+`define CTRL_MEM_LW             14'b00000000101100
+`define CTRL_MEM_LBU            14'b00000000101100
+`define CTRL_MEM_LHU            14'b00000000101100
+`define CTRL_MEM_SB             14'b00000000110000
+`define CTRL_MEM_SH             14'b00000000110000
+`define CTRL_MEM_SW             14'b00000000110000
+`define CTRL_MEM_ADDI           14'b00000000101000
+`define CTRL_MEM_SLTI           14'b00011000101000
+`define CTRL_MEM_SLTIU          14'b00011010101000
+`define CTRL_MEM_XORI           14'b00000110101000
+`define CTRL_MEM_ORI            14'b00001100101000
+`define CTRL_MEM_ANDI           14'b00001110101000
+`define CTRL_MEM_SLLI           14'b00010010101000
+`define CTRL_MEM_SRLI           14'b00001000101000
+`define CTRL_MEM_SRAI           14'b00001010101000
+`define CTRL_MEM_ADD            14'b00000000001000
+`define CTRL_MEM_SUB            14'b00010000001000
+`define CTRL_MEM_SLL            14'b00010010001000
+`define CTRL_MEM_SLT            14'b00011000001000
+`define CTRL_MEM_SLTU           14'b00011010001000
+`define CTRL_MEM_XOR            14'b00000110001000
+`define CTRL_MEM_SRL            14'b00001000001000
+`define CTRL_MEM_SRA            14'b00001010001000
+`define CTRL_MEM_OR             14'b00001100001000
+`define CTRL_MEM_AND            14'b00001110001000
+`define CTRL_MEM_FENCE          14'b00000000100000
+`define CTRL_MEM_ECALL          14'b01000000100000
+`define CTRL_MEM_INVALID        14'b10000000000000
+
 `endif /* TYPES_VH */

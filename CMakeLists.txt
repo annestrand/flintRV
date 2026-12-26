@@ -137,20 +137,19 @@ if (BUILD_SOC)
     add_multi_target_component(examples flintRVsoc ${RISCV_TOOLCHAIN_TRIPLE} ${EXTERN_PROJECT_GENERATOR})
 endif()
 
-# Verilate Verilog RTL to C++
-# /*verilator public*/ keeps the hierarchical C++ API used by sim/flintRV/flintRV.cc;
-# Verilator >= 5.054 warns fatally (UNOPTPUBLIC) about the lost optimization opportunities.
-set(VERILATOR_COMMON_ARGS "")
-if (verilator_VERSION VERSION_GREATER_EQUAL 5.054)
-    list(APPEND VERILATOR_COMMON_ARGS -Wno-UNOPTPUBLIC)
-endif()
+# Verilate simulation wrapper (and the flintRV RTL hierarchy it instantiates)
 set(VERILATOR_TRACE_ARG TRACE)
 if (verilator_VERSION VERSION_GREATER_EQUAL 5.036)
     set(VERILATOR_TRACE_ARG TRACE_VCD)
 endif()
-verilate(flintRV_lib SOURCES rtl/flintRV.v INCLUDE_DIRS rtl ${VERILATOR_TRACE_ARG} VERILATOR_ARGS ${VERILATOR_COMMON_ARGS})
-verilate(flintRV_lib SOURCES rtl/ALU.v INCLUDE_DIRS rtl ${VERILATOR_TRACE_ARG} VERILATOR_ARGS ${VERILATOR_COMMON_ARGS})
-verilate(flintRV_lib SOURCES rtl/ControlUnit.v INCLUDE_DIRS rtl ${VERILATOR_TRACE_ARG} VERILATOR_ARGS ${VERILATOR_COMMON_ARGS})
-verilate(flintRV_lib SOURCES rtl/DualPortRam.v INCLUDE_DIRS rtl ${VERILATOR_TRACE_ARG} VERILATOR_ARGS ${VERILATOR_COMMON_ARGS})
-verilate(flintRV_lib SOURCES rtl/ImmGen.v INCLUDE_DIRS rtl ${VERILATOR_TRACE_ARG} VERILATOR_ARGS ${VERILATOR_COMMON_ARGS})
-verilate(flintRV_lib SOURCES rtl/Regfile.v INCLUDE_DIRS rtl ${VERILATOR_TRACE_ARG} VERILATOR_ARGS ${VERILATOR_COMMON_ARGS})
+verilate(flintRV_lib
+    SOURCES ${CMAKE_SOURCE_DIR}/sim/flintRV/flintRV_sim_top.v
+    INCLUDE_DIRS ${CMAKE_SOURCE_DIR}/rtl
+    ${VERILATOR_TRACE_ARG}
+)
+# Standalone unit models for unit tests
+verilate(flintRV_lib SOURCES ${CMAKE_SOURCE_DIR}/rtl/ALU.v INCLUDE_DIRS ${CMAKE_SOURCE_DIR}/rtl ${VERILATOR_TRACE_ARG})
+verilate(flintRV_lib SOURCES ${CMAKE_SOURCE_DIR}/rtl/ControlUnit.v INCLUDE_DIRS ${CMAKE_SOURCE_DIR}/rtl ${VERILATOR_TRACE_ARG})
+verilate(flintRV_lib SOURCES ${CMAKE_SOURCE_DIR}/rtl/DualPortRam.v INCLUDE_DIRS ${CMAKE_SOURCE_DIR}/rtl ${VERILATOR_TRACE_ARG})
+verilate(flintRV_lib SOURCES ${CMAKE_SOURCE_DIR}/rtl/ImmGen.v INCLUDE_DIRS ${CMAKE_SOURCE_DIR}/rtl ${VERILATOR_TRACE_ARG})
+verilate(flintRV_lib SOURCES ${CMAKE_SOURCE_DIR}/rtl/Regfile.v INCLUDE_DIRS ${CMAKE_SOURCE_DIR}/rtl ${VERILATOR_TRACE_ARG})

@@ -10,8 +10,8 @@
 #include <verilated.h>
 #include <verilated_vcd_c.h>
 
-#include "VflintRV.h"
-#include "VflintRV__Syms.h"
+#include "VflintRV_sim_top.h"
+#include "VflintRV_sim_top__Syms.h"
 
 #include "common/utils.h"
 
@@ -29,7 +29,7 @@ extern int g_testTracing;
 TEST(algorithms, fibonacci) {
     constexpr int memSize = 0x4000;
     flintRV dut = flintRV(1000000, g_testTracing);
-    if (!dut.create(new VflintRV(), nullptr)) {
+    if (!dut.create(new VflintRV_sim_top(), nullptr)) {
         FAIL();
     }
     if (!dut.createMemory(memSize, fibonacci_hex, fibonacci_hex_len)) {
@@ -71,7 +71,7 @@ TEST(algorithms, fibonacci) {
 TEST(algorithms, binsearch) {
     constexpr int memSize = 0x4000;
     flintRV dut = flintRV(1000000, g_testTracing);
-    if (!dut.create(new VflintRV(), nullptr)) {
+    if (!dut.create(new VflintRV_sim_top(), nullptr)) {
         FAIL();
     }
     if (!dut.createMemory(memSize, binsearch_hex, binsearch_hex_len)) {
@@ -106,7 +106,7 @@ TEST(algorithms, binsearch) {
 TEST(algorithms, mergesort) {
     constexpr int memSize = 0x8000;
     flintRV dut = flintRV(1000000, g_testTracing);
-    if (!dut.create(new VflintRV(), nullptr)) {
+    if (!dut.create(new VflintRV_sim_top(), nullptr)) {
         FAIL();
     }
     if (!dut.createMemory(memSize, mergesort_hex, mergesort_hex_len)) {

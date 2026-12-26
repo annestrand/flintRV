@@ -29,12 +29,6 @@
 
 #include "types.h"
 
-#if VERILATOR_VER >= 4210
-#define UNIT(sim) (sim)->rootp
-#else
-#define UNIT(sim) (sim)
-#endif
-
 TEST(unit, alu) {
     std::unique_ptr<VALU> dut(new VALU);
     auto p_alu = dut.get();
@@ -281,7 +275,6 @@ TEST(unit, immgen) {
 TEST(unit, ctrl_unit_rv32i) {
     std::unique_ptr<VControlUnit> dut(new VControlUnit);
     auto p_ctrl = dut.get();
-    auto CTRL = UNIT(p_ctrl)->ControlUnit;
     constexpr int TEST_COUNT = 1 << 8; // 2**8
 
     for (int instr = 0; instr < TEST_COUNT; ++instr) {
@@ -296,38 +289,38 @@ TEST(unit, ctrl_unit_rv32i) {
             switch (tbl_addr) {
                 case 0b000:
                     if (p_ctrl->i_funct7 == 0b0100000) {
-                        ctl_gold = CTRL->SUB;
+                        ctl_gold = CTRL_MEM_SUB;
                     } else {
-                        ctl_gold = CTRL->ADD;
+                        ctl_gold = CTRL_MEM_ADD;
                     }
                     break;
                 case 0b001:
-                    ctl_gold = CTRL->SLL;
+                    ctl_gold = CTRL_MEM_SLL;
                     break;
                 case 0b010:
-                    ctl_gold = CTRL->SLT;
+                    ctl_gold = CTRL_MEM_SLT;
                     break;
                 case 0b011:
-                    ctl_gold = CTRL->SLTU;
+                    ctl_gold = CTRL_MEM_SLTU;
                     break;
                 case 0b100:
-                    ctl_gold = CTRL->XOR;
+                    ctl_gold = CTRL_MEM_XOR;
                     break;
                 case 0b101:
                     if (p_ctrl->i_funct7 == 0b0100000) {
-                        ctl_gold = CTRL->SRA;
+                        ctl_gold = CTRL_MEM_SRA;
                     } else {
-                        ctl_gold = CTRL->SRL;
+                        ctl_gold = CTRL_MEM_SRL;
                     }
                     break;
                 case 0b110:
-                    ctl_gold = CTRL->OR;
+                    ctl_gold = CTRL_MEM_OR;
                     break;
                 case 0b111:
-                    ctl_gold = CTRL->AND;
+                    ctl_gold = CTRL_MEM_AND;
                     break;
                 default:
-                    ctl_gold = CTRL->INVALID;
+                    ctl_gold = CTRL_MEM_INVALID;
                     break;
             }
         } else { // I,J,U,B Type
@@ -336,129 +329,129 @@ TEST(unit, ctrl_unit_rv32i) {
                 case OP_MAP_LOAD:
                     switch (p_ctrl->i_funct3) {
                         case 0b000:
-                            ctl_gold = CTRL->LB;
+                            ctl_gold = CTRL_MEM_LB;
                             break;
                         case 0b001:
-                            ctl_gold = CTRL->LH;
+                            ctl_gold = CTRL_MEM_LH;
                             break;
                         case 0b010:
-                            ctl_gold = CTRL->LW;
+                            ctl_gold = CTRL_MEM_LW;
                             break;
                         case 0b100:
-                            ctl_gold = CTRL->LBU;
+                            ctl_gold = CTRL_MEM_LBU;
                             break;
                         case 0b101:
-                            ctl_gold = CTRL->LHU;
+                            ctl_gold = CTRL_MEM_LHU;
                             break;
                         default:
-                            ctl_gold = CTRL->INVALID;
+                            ctl_gold = CTRL_MEM_INVALID;
                             break;
                     }
                     break;
                 case OP_MAP_STORE:
                     switch (p_ctrl->i_funct3) {
                         case 0b000:
-                            ctl_gold = CTRL->SB;
+                            ctl_gold = CTRL_MEM_SB;
                             break;
                         case 0b001:
-                            ctl_gold = CTRL->SH;
+                            ctl_gold = CTRL_MEM_SH;
                             break;
                         case 0b010:
-                            ctl_gold = CTRL->SW;
+                            ctl_gold = CTRL_MEM_SW;
                             break;
                         default:
-                            ctl_gold = CTRL->INVALID;
+                            ctl_gold = CTRL_MEM_INVALID;
                             break;
                     }
                     break;
                 case OP_MAP_BRANCH:
                     switch (p_ctrl->i_funct3) {
                         case 0b000:
-                            ctl_gold = CTRL->BEQ;
+                            ctl_gold = CTRL_MEM_BEQ;
                             break;
                         case 0b001:
-                            ctl_gold = CTRL->BNE;
+                            ctl_gold = CTRL_MEM_BNE;
                             break;
                         case 0b100:
-                            ctl_gold = CTRL->BLT;
+                            ctl_gold = CTRL_MEM_BLT;
                             break;
                         case 0b101:
-                            ctl_gold = CTRL->BGE;
+                            ctl_gold = CTRL_MEM_BGE;
                             break;
                         case 0b110:
-                            ctl_gold = CTRL->BLTU;
+                            ctl_gold = CTRL_MEM_BLTU;
                             break;
                         case 0b111:
-                            ctl_gold = CTRL->BGEU;
+                            ctl_gold = CTRL_MEM_BGEU;
                             break;
                         default:
-                            ctl_gold = CTRL->INVALID;
+                            ctl_gold = CTRL_MEM_INVALID;
                             break;
                     }
                     break;
                 case OP_MAP_OP_IMM:
                     switch (p_ctrl->i_funct3) {
                         case 0b000:
-                            ctl_gold = CTRL->ADDI;
+                            ctl_gold = CTRL_MEM_ADDI;
                             break;
                         case 0b010:
-                            ctl_gold = CTRL->SLTI;
+                            ctl_gold = CTRL_MEM_SLTI;
                             break;
                         case 0b011:
-                            ctl_gold = CTRL->SLTIU;
+                            ctl_gold = CTRL_MEM_SLTIU;
                             break;
                         case 0b100:
-                            ctl_gold = CTRL->XORI;
+                            ctl_gold = CTRL_MEM_XORI;
                             break;
                         case 0b110:
-                            ctl_gold = CTRL->ORI;
+                            ctl_gold = CTRL_MEM_ORI;
                             break;
                         case 0b111:
-                            ctl_gold = CTRL->ANDI;
+                            ctl_gold = CTRL_MEM_ANDI;
                             break;
                         case 0b001:
-                            ctl_gold = CTRL->SLLI;
+                            ctl_gold = CTRL_MEM_SLLI;
                             break;
                         case 0b101:
                             if (p_ctrl->i_funct7 == 0b0100000) {
-                                ctl_gold = CTRL->SRAI;
+                                ctl_gold = CTRL_MEM_SRAI;
                             } else {
-                                ctl_gold = CTRL->SRLI;
+                                ctl_gold = CTRL_MEM_SRLI;
                             }
                             break;
                         default:
-                            ctl_gold = CTRL->INVALID;
+                            ctl_gold = CTRL_MEM_INVALID;
                             break;
                     }
                     break;
                 case OP_MAP_SYSTEM:
                     if (p_ctrl->i_funct3 == 0b000) {
-                        ctl_gold = CTRL->ECALL;
+                        ctl_gold = CTRL_MEM_ECALL;
                     } else {
-                        ctl_gold = CTRL->INVALID;
+                        ctl_gold = CTRL_MEM_INVALID;
                     }
                     break;
                 case OP_MAP_MISC_MEM:
                     if (p_ctrl->i_funct3 == 0b000) {
-                        ctl_gold = CTRL->FENCE;
+                        ctl_gold = CTRL_MEM_FENCE;
                     } else {
-                        ctl_gold = CTRL->INVALID;
+                        ctl_gold = CTRL_MEM_INVALID;
                     }
                     break;
                 case OP_MAP_LUI:
-                    ctl_gold = CTRL->LUI;
+                    ctl_gold = CTRL_MEM_LUI;
                     break;
                 case OP_MAP_AUIPC:
-                    ctl_gold = CTRL->AUIPC;
+                    ctl_gold = CTRL_MEM_AUIPC;
                     break;
                 case OP_MAP_JAL:
-                    ctl_gold = CTRL->JAL;
+                    ctl_gold = CTRL_MEM_JAL;
                     break;
                 case OP_MAP_JALR:
-                    ctl_gold = CTRL->JALR;
+                    ctl_gold = CTRL_MEM_JALR;
                     break;
                 default:
-                    ctl_gold = CTRL->INVALID;
+                    ctl_gold = CTRL_MEM_INVALID;
                     break;
             }
         }

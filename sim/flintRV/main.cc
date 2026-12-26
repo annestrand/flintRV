@@ -90,7 +90,7 @@ int main(int argc, char *argv[]) {
     flintRV dut = flintRV(simTimeVal, tracing.infoBits.used);
     LOG_INFO_PRINTF("Running simulator...");
     printf(OUTPUT_LINE);
-    if (!dut.create(new VflintRV(), simVcd.value)) {
+    if (!dut.create(new VflintRV_sim_top(), simVcd.value)) {
         LOG_ERROR("Failed to create flintRV.");
         return 1;
     }

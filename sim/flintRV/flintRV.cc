@@ -13,11 +13,14 @@
 #define __STDC_FORMAT_MACROS
 #include <inttypes.h>
 
-#include "VflintRV__Syms.h"
 #include "flintRV.h"
 #include "flintRV/flintRV.h"
 
 #include "common/utils.h"
+
+// Store instruction funct3 values (match rtl/flintRV.v)
+static constexpr unsigned STORE_B_OP = 0b000;
+static constexpr unsigned STORE_H_OP = 0b001;
 
 flintRV::flintRV(vluint64_t maxSimTime, bool tracing)
     : m_cpu(nullptr), m_cycles(0), m_trace(nullptr), m_maxSimTime(maxSimTime),
@@ -40,7 +43,7 @@ flintRV::~flintRV() {
     }
 }
 
-bool flintRV::create(VflintRV *cpu, const char *traceFile) {
+bool flintRV::create(VflintRV_sim_top *cpu, const char *traceFile) {
     if (cpu == nullptr) {
         LOG_ERROR("Failed to create Verilated flintRV module!");
         return false;
@@ -129,11 +132,11 @@ bool flintRV::instructionUpdate() {
     // Fetch the next instruction
     m_cpu->i_instr = *(int *)&m_mem[m_cpu->o_pcOut];
 
-    if (CPU(this)->p_ebreak[CPU(this)->EXEC] && !CPU(this)->pcJump) {
+    if (m_cpu->o_ebreak && !m_cpu->o_pcJump) {
         // flintRV simulator treats EBREAK as the quit/exit signal
         m_endNow = true;
     }
-    if (CPU(this)->p_ecall[CPU(this)->WB]) {
+    if (m_cpu->o_ecall) {
         // Emulate the ECALL handling
         int syscallCode = readRegfile(A7);
         switch (syscallCode) {
@@ -181,10 +184,10 @@ bool flintRV::loadStoreUpdate() {
     if (m_cpu->o_loadReq) { // Load
         m_cpu->i_dataIn = *(int *)&m_mem[m_cpu->o_dataAddr];
     } else { // Store
-        if (CPU(this)->p_funct3[CPU(this)->MEM] == CPU(this)->S_B_OP) {
+        if (m_cpu->o_storeFunct3 == STORE_B_OP) {
             *(int *)&m_mem[m_cpu->o_dataAddr] &= 0xffffff00;
             *(int *)&m_mem[m_cpu->o_dataAddr] |= m_cpu->o_dataOut;
-        } else if (CPU(this)->p_funct3[CPU(this)->MEM] == CPU(this)->S_H_OP) {
+        } else if (m_cpu->o_storeFunct3 == STORE_H_OP) {
             *(int *)&m_mem[m_cpu->o_dataAddr] &= 0xffff0000;
             *(int *)&m_mem[m_cpu->o_dataAddr] |= m_cpu->o_dataOut;
         } else {
@@ -233,14 +236,27 @@ void flintRV::writeRegfile(int index, int val) {
     if (index == 0) {
         return;
     }
-    // Need to write to both ports
-    CPU(this)->REGFILE_unit->RS1_PORT_RAM->ram[index] = val;
-    CPU(this)->REGFILE_unit->RS2_PORT_RAM->ram[index] = val;
+    // Debug writes are clocked by the sim wrapper; deassert i_ifValid so the
+    // core stalls (PC held, NOP fetched, pipeline flushed) instead of executing
+    // an instruction while injecting the register value.
+    auto ifValid = m_cpu->i_ifValid;
+    m_cpu->i_ifValid = 0;
+    m_cpu->i_dbgWrEn = 1;
+    m_cpu->i_dbgAddr = index;
+    m_cpu->i_dbgWrData = val;
+    tick(false);
+    m_cpu->i_dbgWrEn = 0;
+    m_cpu->i_ifValid = ifValid;
 }
 
 int flintRV::readRegfile(int index) {
     // Does not matter which port we read from
-    return (index == 0) ? 0 : CPU(this)->REGFILE_unit->RS1_PORT_RAM->ram[index];
+    if (index == 0) {
+        return 0;
+    }
+    m_cpu->i_dbgAddr = index;
+    m_cpu->eval();
+    return m_cpu->o_dbgRdData;
 }
 
 void flintRV::reset(int cycles) {
