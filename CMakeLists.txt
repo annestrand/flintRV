@@ -1,4 +1,4 @@
-cmake_minimum_required(VERSION 3.12)
+cmake_minimum_required(VERSION 3.16)
 
 if (POLICY CMP0144)
     cmake_policy(SET CMP0144 NEW)
@@ -12,7 +12,7 @@ project(flintRV)
 find_package(verilator HINTS $ENV{VERILATOR_ROOT})
 find_package(Python COMPONENTS Interpreter REQUIRED)
 
-set(CMAKE_CXX_STANDARD 14)
+set(CMAKE_CXX_STANDARD 17)
 set(CMAKE_CXX_STANDARD_REQUIRED ON)
 set(CMAKE_CXX_EXTENSIONS OFF)
 
@@ -98,7 +98,13 @@ target_link_libraries(flintRV PRIVATE
 
 # Build RISC-V test sources (CLI GoogleTest driver)
 if (BUILD_TESTS)
-    find_package(GTest REQUIRED)
+    set(BUILD_GMOCK OFF CACHE BOOL "" FORCE)
+    set(INSTALL_GTEST OFF CACHE BOOL "" FORCE)
+    if (MSVC)
+        set(gtest_force_shared_crt ON CACHE BOOL "" FORCE)
+    endif()
+    add_subdirectory(${CMAKE_SOURCE_DIR}/external/googletest)
+
     add_multi_target_component(tests basic ${RISCV_TOOLCHAIN_TRIPLE} ${EXTERN_PROJECT_GENERATOR})
     add_multi_target_component(tests algorithms ${RISCV_TOOLCHAIN_TRIPLE} ${EXTERN_PROJECT_GENERATOR})
     add_multi_target_component(external riscv-tests ${RISCV_TOOLCHAIN_TRIPLE} ${EXTERN_PROJECT_GENERATOR})
@@ -121,8 +127,7 @@ if (BUILD_TESTS)
     )
     target_link_libraries(flintRV_tests PRIVATE
         flintRV_lib
-        GTest::GTest
-        GTest::Main
+        GTest::gtest
         ${CMAKE_DL_LIBS}
         sim_utils
     )

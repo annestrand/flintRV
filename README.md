@@ -8,10 +8,9 @@
 
 ## Prerequisites ✅
 - Python >= 3.6
-- CMake >= 3.12 (**optional**)
-- C++14 compiler (or greater) (**optional**)
+- CMake >= 3.16 (**optional**)
+- C++17 compiler (or greater) (**optional**)
 - Verilator >= 4.028 (**optional**)
-- GoogleTest (**optional**)
 - GCC RISC-V compiler/cross-compiler toolchain (**optional**)
 
 This repo uses git submodules - make sure to pull those first:
