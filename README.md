@@ -6,12 +6,12 @@
 - 4-stage in-order pipelined processor
 - Simple RISC-V soft-core CPU aimed for use in FPGAs
 
-## Prerequisites ✅
+## Prerequisites
 - Python >= 3.6
-- CMake >= 3.16 (**optional**)
-- C++17 compiler (or greater) (**optional**)
-- Verilator >= 4.028 (**optional**)
-- GCC RISC-V compiler/cross-compiler toolchain (**optional**)
+- CMake >= 3.16 **(optional)**
+- C++17 compiler (or greater) **(optional)**
+- Verilator >= 4.028 **(optional)**
+- GCC RISC-V compiler/cross-compiler toolchain **(optional)**
 
 This repo uses git submodules - make sure to pull those first:
 
@@ -21,8 +21,6 @@ This repo uses git submodules - make sure to pull those first:
 There is a convenience script to generate a singular core/CPU RTL file to stdout:
 
     python3 ./scripts/core_gen.py [opts]
-
-Use `-h` to list available options.
 
 ## Generate flintRV SoC
 `flintRVsoc/` directory provides a very basic example SoC using the flintRV soft-cpu, to generate just the SoC: 
@@ -34,8 +32,6 @@ To build Firmware as well as generate SoC:
     cmake -Bbuild -DBUILD_SOC=ON
     cmake --build build
 
-Output SoC Files: `<OUTPUT_DIR>/<RISCV_TOOLCHAIN_TRIPLE>/flintRVsoc`
-
 - CPU specs
     - RV32I ISA
     - No interface protocol applied (i.e. using custom interfacing)
@@ -46,20 +42,12 @@ Output SoC Files: `<OUTPUT_DIR>/<RISCV_TOOLCHAIN_TRIPLE>/flintRVsoc`
     - 1KB Data RAM
     - 1 Output pin (e.g. hello-world LED blink)
 
-## Build rISA and flintRV simulators 🖥
+## Build [rISA](./sim/risa/README.md) and [flintRV](./sim/flintRV/README.md) simulators
 
     cmake -Bbuild
     cmake --build build
 
-- [rISA Documentation](./sim/risa/README.md)
-- [flintRV Documentation](./sim/flintRV/README.md)
-
-## Build Tests 🧪
-Building tests require the above `optional` prerequisites.
-
-To build tests:
+## Build Tests
 
     cmake -Bbuild -DBUILD_TESTS=ON
     cmake --build build
-
-Test runner: `<OUTPUT_DIR>/flintRV_tests`
