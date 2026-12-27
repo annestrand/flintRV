@@ -8,7 +8,7 @@
 
 #include "common/utils.h"
 #include "gdbserver.h"
-#include "miniargparse/miniargparse.h"
+#include "aca/aca_argparse.h"
 #include "risa.h"
 #include "types.h"
 
@@ -32,7 +32,7 @@ void printHelp(void) {
            "[Example]: risa -m 1024 my_riscv_program.hex"
            "\n\n"
            "OPTIONS:\n");
-    miniargparsePrint();
+    acaArgparsePrint();
 }
 
 void cleanupSimulator(rv32iHart *cpu) {
@@ -54,24 +54,24 @@ void cleanupSimulator(rv32iHart *cpu) {
 
 bool setupSimulator(int argc, char **argv, rv32iHart *cpu) {
     // Define opts
-    MINIARGPARSE_OPT(
+    ACA_ARGPARSE_OPT(
         virtMem, "m", "memSize", 1,
         "Virtual memory/IO size (in bytes - decimal or hex format) "
         "[DEFAULT=32KB].");
-    MINIARGPARSE_OPT(handlerLib, "l", "handlerLibrary", 1,
+    ACA_ARGPARSE_OPT(handlerLib, "l", "handlerLibrary", 1,
                      "Shared library file to user-defined handler functions "
                      "[DEFAULT=stubs].");
-    MINIARGPARSE_OPT(help, "h", "help", 0, "Print help and exit.");
-    MINIARGPARSE_OPT(tracing, "", "tracing", 0,
+    ACA_ARGPARSE_OPT(help, "h", "help", 0, "Print help and exit.");
+    ACA_ARGPARSE_OPT(tracing, "", "tracing", 0,
                      "Enable trace printing to stdout.");
-    MINIARGPARSE_OPT(timeout, "t", "timeout", 1,
+    ACA_ARGPARSE_OPT(timeout, "t", "timeout", 1,
                      "Simulator cycle timeout value [DEFAULT=INT32_MAX].");
-    MINIARGPARSE_OPT(interrupt, "i", "interruptPeriod", 1,
+    ACA_ARGPARSE_OPT(interrupt, "i", "interruptPeriod", 1,
                      "Simulator interrupt-check timeout value [DEFAULT=500].");
-    MINIARGPARSE_OPT(gdb, "g", "gdb", 0, "Run the simulator in GDB-mode.");
+    ACA_ARGPARSE_OPT(gdb, "g", "gdb", 0, "Run the simulator in GDB-mode.");
 
     // Parse the args
-    int unknownOpt = miniargparseParse(argc, argv);
+    int unknownOpt = acaArgparseParse(argc, argv);
     if (unknownOpt > 0) {
         LOG_ERROR_PRINTF("Unknown option ( %s ) used.", argv[unknownOpt]);
         printHelp();
@@ -85,7 +85,7 @@ bool setupSimulator(int argc, char **argv, rv32iHart *cpu) {
     }
 
     // Check if any option had an error
-    miniargparseOpt *tmp = miniargparseOptlistController(NULL);
+    aca_argparse_opt *tmp = acaArgparseOptionListManager(ACA_ARGPARSE_HEAD);
     while (tmp != NULL) {
         if (tmp->infoBits.hasErr) {
             LOG_ERROR_PRINTF("%s ( Option: %s )", tmp->errValMsg,
@@ -97,7 +97,7 @@ bool setupSimulator(int argc, char **argv, rv32iHart *cpu) {
     }
 
     // Get needed positional arg (i.e. program binary)
-    int programIndex = miniargparseGetPositionalArg(argc, argv, 0);
+    int programIndex = acaArgparseGetPositionalArg(argc, argv, 0);
     if (programIndex == 0) {
         LOG_ERROR("No program binary given.");
         printHelp();

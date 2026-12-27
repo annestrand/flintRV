@@ -4,7 +4,7 @@
 #include "risa.h"
 #include "socket.h"
 
-#include "minigdbstub/minigdbstub.h"
+#include "aca/aca_gdbstub.h"
 
 void gdbserverInit(rv32iHart *cpu) {
     cpu->gdbFields.serverPort = 3333;
@@ -52,47 +52,46 @@ void gdbserverCall(rv32iHart *cpu) {
     // Append PC reg
     regs[REGISTER_COUNT] = cpu->pc;
 
-    // Create and write values to minigdbstub process call object
-    mgdbProcObj mgdbObj = {0};
-    mgdbObj.regs = (char *)regs;
-    mgdbObj.regsSize = sizeof(regs);
-    mgdbObj.regsCount = REGISTER_COUNT;
+    // Create and write values to aca_gdbstub process call object
+    aca_gdbstub_context gdbstubObj = {0};
+    gdbstubObj.regs = (char *)regs;
+    gdbstubObj.regsSize = sizeof(regs);
+    gdbstubObj.regsCount = REGISTER_COUNT;
     if (cpu->cycleCounter > 0) {
-        mgdbObj.opts.o_signalOnEntry = 1;
+        gdbstubObj.opts.o_signalOnEntry = 1;
     }
-    mgdbObj.opts.o_enableLogging = GDBLOG;
-    mgdbObj.usrData = (void *)cpu;
+    gdbstubObj.opts.o_enableLogging = GDBLOG;
+    gdbstubObj.usrData = (void *)cpu;
 
-    // Call into minigdbstub
-    minigdbstubProcess(&mgdbObj);
+    // Call into aca_gdbstub
+    acaGdbstubProcess(&gdbstubObj);
 }
 
-// User-defined minigdbstub handlers
-static void minigdbstubUsrWriteMem(size_t addr, unsigned char data,
-                                   void *usrData) {
+// User-defined aca_gdbstub stubs
+void acaGdbstubWriteMemStub(size_t addr, unsigned char data, void *usrData) {
     rv32iHart *cpuHandle = (rv32iHart *)usrData;
     ACCESS_MEM_W(cpuHandle->virtMem, addr) = data;
     return;
 }
 
-static unsigned char minigdbstubUsrReadMem(size_t addr, void *usrData) {
+unsigned char acaGdbstubReadMemStub(size_t addr, void *usrData) {
     rv32iHart *cpuHandle = (rv32iHart *)usrData;
     return ACCESS_MEM_B(cpuHandle->virtMem, addr);
 }
 
-static void minigdbstubUsrContinue(void *usrData) {
+void acaGdbstubContinueStub(void *usrData) {
     rv32iHart *cpuHandle = (rv32iHart *)usrData;
     cpuHandle->gdbFields.gdbFlags.dbgContinue = 1;
     return;
 }
 
-static void minigdbstubUsrStep(void *usrData) {
+void acaGdbstubStepStub(void *usrData) {
     rv32iHart *cpuHandle = (rv32iHart *)usrData;
     cpuHandle->gdbFields.gdbFlags.dbgStep = 1;
     return;
 }
 
-static char minigdbstubUsrGetchar(void *usrData) {
+char acaGdbstubGetcharStub(void *usrData) {
     rv32iHart *cpuHandle = (rv32iHart *)usrData;
     while (1) {
         char packet;
@@ -102,21 +101,20 @@ static char minigdbstubUsrGetchar(void *usrData) {
     }
 }
 
-static void minigdbstubUsrPutchar(char data, void *usrData) {
+void acaGdbstubPutcharStub(char data, void *usrData) {
     rv32iHart *cpuHandle = (rv32iHart *)usrData;
     writeSocket(cpuHandle->gdbFields.connectFd, (const char *)&data,
                 sizeof(char));
 }
 
-static void minigdbstubUsrProcessBreakpoint(int type, size_t addr,
-                                            void *usrData) {
+void acaGdbstubProcessBreakpointStub(int type, size_t addr, void *usrData) {
     rv32iHart *cpuHandle = (rv32iHart *)usrData;
     cpuHandle->gdbFields.breakAddr = (u32)addr;
     cpuHandle->gdbFields.gdbFlags.dbgBreak = 1;
     return;
 }
 
-static void minigdbstubUsrKillSession(void *usrData) {
+void acaGdbstubKillSessionStub(void *usrData) {
     rv32iHart *cpuHandle = (rv32iHart *)usrData;
     cpuHandle->endTime = clock();
     printf(LOG_LINE_BREAK);

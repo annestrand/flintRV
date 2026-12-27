@@ -52,6 +52,12 @@ target_include_directories(sim_utils PRIVATE
 )
 add_dependencies(sim_utils typesVh)
 
+# ACA single-header libraries (implementation translation units)
+add_library(aca_argparse STATIC ${CMAKE_SOURCE_DIR}/external/aca/aca_argparse.cpp)
+target_include_directories(aca_argparse PUBLIC ${CMAKE_SOURCE_DIR}/external)
+add_library(aca_gdbstub STATIC ${CMAKE_SOURCE_DIR}/external/aca/aca_gdbstub.cpp)
+target_include_directories(aca_gdbstub PUBLIC ${CMAKE_SOURCE_DIR}/external)
+
 # C-based functional RV32I simulator
 add_executable(risa
     ${CMAKE_SOURCE_DIR}/sim/risa/main.cc
@@ -77,7 +83,11 @@ endif()
 if (GDBLOG)
     target_compile_definitions(risa PRIVATE GDBLOG)
 endif()
-target_link_libraries(risa PRIVATE sim_utils)
+target_link_libraries(risa PRIVATE
+    sim_utils
+    aca_argparse
+    aca_gdbstub
+)
 add_subdirectory(${CMAKE_SOURCE_DIR}/examples/risa_handler)
 
 # Verilated core
@@ -94,6 +104,7 @@ target_include_directories(flintRV PRIVATE
 target_link_libraries(flintRV PRIVATE
     flintRV_lib
     sim_utils
+    aca_argparse
 )
 
 # Build RISC-V test sources (CLI GoogleTest driver)
