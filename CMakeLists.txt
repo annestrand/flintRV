@@ -8,7 +8,9 @@ if (POLICY CMP0225)
 endif()
 
 project(flintRV)
+
 find_package(verilator HINTS $ENV{VERILATOR_ROOT})
+find_package(Python COMPONENTS Interpreter REQUIRED)
 
 set(CMAKE_CXX_STANDARD 14)
 set(CMAKE_CXX_STANDARD_REQUIRED ON)
@@ -29,15 +31,16 @@ set(CMAKE_MODULE_PATH "${CMAKE_SOURCE_DIR}/cmake" ${CMAKE_MODULE_PATH})
 include(AddMultiTargetComponent)
 
 # Generate C/C++ header of types.vh
-# TODO: Make this routine a python script for portability
 add_custom_command(
     OUTPUT ${CMAKE_BINARY_DIR}/types.h
-    COMMAND sed "'s/`/#/g'" ${CMAKE_SOURCE_DIR}/rtl/types.vh |
-            sed "\"s/[0-9]*'/0/g\"" |
-            awk "'!/{/'" |
-            awk "'!/x\\[/'" >
-            ${CMAKE_BINARY_DIR}/types.h
-    DEPENDS ${CMAKE_SOURCE_DIR}/rtl/types.vh
+    COMMAND ${Python_EXECUTABLE}
+        ${CMAKE_SOURCE_DIR}/scripts/types_vh_to_h.py
+        ${CMAKE_SOURCE_DIR}/rtl/types.vh
+        ${CMAKE_BINARY_DIR}/types.h
+    DEPENDS
+        ${CMAKE_SOURCE_DIR}/rtl/types.vh
+        ${CMAKE_SOURCE_DIR}/scripts/types_vh_to_h.py
+    VERBATIM
 )
 add_custom_target(typesVh ALL DEPENDS ${CMAKE_BINARY_DIR}/types.h)
 
